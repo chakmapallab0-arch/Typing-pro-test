@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avro &amp; ProType Studio — TypingClub Style Trainer</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --surface-3: #334155;
+      --border: #283548;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.18);
+      --amber: #f59e0b;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #131f38 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top Navigation */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 2rem;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      color: #090d16;
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 0.45rem;
+      background: var(--bg);
+      padding: 0.35rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.55rem 1rem;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--accent);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .kbd-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    kbd {
+      background: var(--surface-2);
+      border: 1px solid var(--surface-3);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 0.15rem 0.45rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--text);
+    }
+
+    /* Main Workspace */
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Lesson Strip */
+    .lesson-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.75rem 1.1rem;
+    }
+
+    .lesson-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .lesson-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .lesson-pill:hover { border-color: var(--accent); color: var(--text); }
+    .lesson-pill.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .lesson-pill .stars { color: var(--amber); margin-left: 0.3rem; }
+
+    /* Live Metrics */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.85rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.85rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text);
+    }
+
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.green { color: var(--green); }
+
+    /* Typing Arena */
+    .arena {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.75rem 2rem;
+      position: relative;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.15s ease;
+    }
+
+    .target-display {
+      font-size: 1.75rem;
+      line-height: 1.7;
+      letter-spacing: 0.01em;
+      user-select: none;
+      min-height: 110px;
+      word-break: break-word;
+    }
+
+    .target-display.bangla-font {
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 2rem;
+      line-height: 1.85;
+    }
+
+    .char {
+      border-radius: 4px;
+      padding: 0 1px;
+      transition: background 0.08s, color 0.08s;
+    }
+    .char.correct { color: var(--green); }
+    .char.incorrect {
+      color: var(--red);
+      background: var(--red-bg);
+      text-decoration: underline;
+    }
+    .char.current {
+      background: var(--accent);
+      color: #06101d;
+      font-weight: 700;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    /* Avro Phonetic Live Bar */
+    .avro-bar {
+      margin-top: 1.25rem;
+      padding: 0.8rem 1rem;
+      background: var(--bg);
+      border: 1px dashed var(--surface-3);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .avro-buffer {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    .avro-raw {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    .avro-preview {
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .avro-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .avro-hint strong { color: var(--amber); font-family: 'JetBrains Mono', monospace; }
+
+    /* Hidden capture input so keyboard works seamlessly */
+    #hiddenInput {
+      position: fixed;
+      opacity: 0;
+      pointer-events: none;
+      top: 0;
+      left: 0;
+    }
+
+    /* Visual On-Screen Keyboard (TypingClub Style) */
+    .keyboard-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      user-select: none;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.42rem;
+    }
+
+    .key {
+      background: var(--surface-2);
+      border: 1px solid var(--surface-3);
+      border-bottom: 3px solid #090e1a;
+      border-radius: 8px;
+      height: 48px;
+      min-width: 48px;
+      padding: 0 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: transform 0.06s, background 0.1s, border-color 0.1s;
+    }
+
+    .key .bn-sub {
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .key.wide-1 { min-width: 74px; }
+    .key.wide-2 { min-width: 92px; }
+    .key.wide-3 { min-width: 112px; }
+    .key.space { min-width: 310px; }
+
+    /* Finger Color Coding */
+    .key[data-finger="pinky"] { border-top: 2px solid #f472b6; }
+    .key[data-finger="ring"] { border-top: 2px solid #fb923c; }
+    .key[data-finger="middle"] { border-top: 2px solid #facc15; }
+    .key[data-finger="index-l"] { border-top: 2px solid #4ade80; }
+    .key[data-finger="index-r"] { border-top: 2px solid #38bdf8; }
+    .key[data-finger="thumb"] { border-top: 2px solid #a855f7; }
+
+    .key.next-key {
+      background: var(--accent);
+      color: #06101d;
+      border-color: #7dd3fc;
+      transform: translateY(-2px);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+    .key.next-key .bn-sub { color: #06101d; font-weight: 700; }
+
+    .key.pressed {
+      transform: translateY(2px);
+      background: var(--green);
+      color: #05140a;
+    }
+
+    .finger-guide {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    .finger-guide span {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Quiz Mode Panel */
+    .quiz-box {
+      display: none;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .quiz-box.active { display: flex; }
+
+    .quiz-question {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .quiz-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .quiz-opt {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .quiz-opt .opt-key {
+      background: var(--surface-2);
+      color: var(--accent);
+      border: 1px solid var(--surface-3);
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .quiz-opt.correct-opt { border-color: var(--green); background: var(--green-bg); }
+    .quiz-opt.wrong-opt { border-color: var(--red); background: var(--red-bg); }
+
+    /* Completion Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 20, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 1rem;
+    }
+    .modal-backdrop.show { display: grid; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 460px;
+      width: 100%;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-stars {
+      font-size: 2.6rem;
+      color: var(--amber);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.25rem;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin: 1.25rem 0;
+    }
+
+    .modal-stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.7rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-top: 1.25rem;
+    }
+
+    .btn-primary, .btn-secondary {
+      border: none;
+      border-radius: 10px;
+      padding: 0.7rem 1.2rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-primary { background: var(--accent); color: #05101e; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--surface-3); }
+
+    @media (max-width: 820px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .quiz-options { grid-template-columns: 1fr; }
+      .keyboard-wrap { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">PROTYPE</span>
+      <span>Avro Bangla &amp; English Studio</span>
+    </div>
+
+    <nav class="mode-tabs" aria-label="Practice Modes">
+      <button class="tab-btn active" data-mode="avro">১. Avro Bangla (অভ্র)</button>
+      <button class="tab-btn" data-mode="english">2. Advanced English</button>
+      <button class="tab-btn" data-mode="quiz">3. Keyboard Quiz Game</button>
+    </nav>
+
+    <div class="kbd-hint">
+      <span>Shortcuts:</span>
+      <kbd>Tab</kbd> Restart
+      <kbd>Alt+1/2/3</kbd> Switch Mode
+    </div>
+  </header>
+
+  <main>
+    <div class="lesson-bar">
+      <div class="lesson-pills" id="lessonPills"></div>
+      <div class="kbd-hint">
+        <span id="modeBadge">100% Keyboard Driven — Just Start Typing</span>
+      </div>
+    </div>
+
+    <section class="stats-row">
+      <div class="stat-card">
+        <span class="stat-label" id="stat1Label">Speed (WPM)</span>
+        <span class="stat-value accent" id="wpmVal">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" id="stat2Label">Accuracy</span>
+        <span class="stat-value green" id="accVal">100%</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" id="stat3Label">Errors</span>
+        <span class="stat-value" id="errVal">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label" id="stat4Label">Best Score</span>
+        <span class="stat-value" id="bestVal">—</span>
+      </div>
+    </section>
+
+    <!-- Typing Arena (Avro Bangla & Advanced English) -->
+    <section class="arena" id="typingArena">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="target-display" id="targetDisplay"></div>
+
+      <div class="avro-bar" id="avroBar">
+        <div class="avro-buffer">
+          <span style="color: var(--muted); font-size: 0.85rem;">Avro Phonetic Buffer:</span>
+          <span class="avro-raw" id="avroRaw">...</span>
+          <span>→</span>
+          <span class="avro-preview" id="avroPreview">ক</span>
+        </div>
+        <div class="avro-hint" id="avroHint">
+          Type English phonetic keys (e.g., <strong>ami</strong> → আমি, <strong>bangla</strong> → বাংলা) + <kbd>Space</kbd>
+        </div>
+      </div>
+
+      <!-- Quiz Arena -->
+      <div class="quiz-box" id="quizBox">
+        <div class="quiz-sub" id="quizMeta">Question 1 of 10 • Press A, B, C, or D on your keyboard</div>
+        <div class="quiz-question" id="quizQuestion"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+      </div>
+    </section>
+
+    <!-- Visual Finger-Guided Keyboard -->
+    <section class="keyboard-wrap" id="keyboardWrap">
+      <div id="keyboardRows"></div>
+      <div class="finger-guide" id="fingerGuide">
+        Place index fingers on <span>F</span> and <span>J</span> home bumps. Next key highlighted in blue.
+      </div>
+    </section>
+  </main>
+
+  <input type="text" id="hiddenInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+
+  <!-- Result Modal -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal-card">
+      <div class="modal-stars" id="modalStars">★★★</div>
+      <h2 id="modalTitle">Lesson Complete!</h2>
+      <p style="color: var(--muted); font-size: 0.9rem; margin-top: 0.35rem;" id="modalSubtitle">Great keyboard control.</p>
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <div class="stat-label">WPM</div>
+          <div class="stat-value accent" id="mWpm">0</div>
+        </div>
+        <div class="modal-stat">
+          <div class="stat-label">Accuracy</div>
+          <div class="stat-value green" id="mAcc">100%</div>
+        </div>
+        <div class="modal-stat">
+          <div class="stat-label">Errors</div>
+          <div class="stat-value" id="mErr">0</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnRetry">Retry (Tab)</button>
+        <button class="btn-primary" id="btnNext">Next Lesson (Enter)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. AVRO PHONETIC ENGINE (Client-Side English-to-Bangla Transliterator)
+       ========================================================================= */
+    const AvroEngine = (() => {
+      const vowels = {
+        'o': 'অ', 'a': 'আ', 'i': 'ই', 'I': 'ঈ', 'u': 'উ', 'U': 'ঊ',
+        'rri': 'ঋ', 'e': 'এ', 'OI': 'ঐ', 'O': 'ও', 'OU': 'ঔ'
+      };
+      const kars = {
+        'o': '', 'a': 'া', 'i': 'ি', 'I': 'ী', 'u': 'ু', 'U': 'ূ',
+        'rri': 'ৃ', 'e': 'ে', 'OI': 'ৈ', 'O': 'ো', 'OU': 'ৌ'
+      };
+      const consonants = [
+        ['khl', 'খ্ল'], ['ksh', 'ক্ষ'], ['kkh', 'ক্ষ'], ['ngk', 'ঙ্ক'], ['ngg', 'ঙ্গ'],
+        ['chh', 'ছ'], ['shh', 'ষ'], ['thh', 'ঠ'], ['dhh', 'ঢ'], ['phl', 'ফ্ল'],
+        ['kh', 'খ'], ['gh', 'ঘ'], ['Ng', 'ঙ'], ['ng', 'ং'],
+        ['ch', 'চ'], ['jh', 'ঝ'], ['NG', 'ঞ'],
+        ['T', 'ট'], ['Th', 'ঠ'], ['D', 'ড'], ['Dh', 'ঢ'], ['N', 'ণ'],
+        ['t', 'ত'], ['th', 'থ'], ['d', 'দ'], ['dh', 'ধ'], ['n', 'ন'],
+        ['p', 'প'], ['ph', 'ফ'], ['f', 'ফ'], ['b', 'ব'], ['bh', 'ভ'], ['v', 'ভ'], ['m', 'ম'],
+        ['z', 'য'], ['j', 'জ'], ['r', 'র'], ['l', 'ল'],
+        ['sh', 'শ'], ['S', 'ষ'], ['s', 'স'], ['h', 'হ'],
+        ['R', 'ড়'], ['Rh', 'ঢ়'], ['y', 'য়'], ['Y', 'য়'],
+        ['k', 'ক'], ['g', 'গ'], ['c', 'ক'], ['w', 'ও']
+      ];
+
+      const specialWords = {
+        'ami': 'আমি', 'tumi': 'তুমি', 'apni': 'আপনি', 'amra': 'আমরা',
+        'bangla': 'বাংলা', 'bangladesh': 'বাংলাদেশ', 'bhasha': 'ভাষা',
+        'desh': 'দেশ', 'amar': 'আমার', 'sonar': 'সোনার', 'bhalobashi': 'ভালোবাসি',
+        'valobashi': 'ভালোবাসি', 'kemon': 'কেমন', 'achen': 'আছেন', 'bhalo': 'ভালো',
+        'valo': 'ভালো', 'dhonnobad': 'ধন্যবাদ', 'shokal': 'সকাল', 'bikel': 'বিকেল',
+        'rat': 'রাত', 'din': 'দিন', 'boi': 'বই', 'kalam': 'কলম', 'kolom': 'কলম',
+        'pani': 'পানি', 'jol': 'জল', 'akash': 'আকাশ', 'batas': 'বাতাস',
+        'batash': 'বাতাস', 'nodi': 'নদী', 'pahad': 'পাহাড়', 'pahar': 'পাহাড়',
+        'ful': 'ফুল', 'phul': 'ফুল', 'pakhi': 'পাখি', 'manush': 'মানুষ',
+        'shikkha': 'শিক্ষা', 'bidyaloy': 'বিদ্যালয়', 'computer': 'কম্পিউটার',
+        'keyboard': 'কীবোর্ড', 'typing': 'টাইপিং', 'onushilon': 'অনুশীলন',
+        'druto': 'দ্রুত', 'sothik': 'সঠিক', 'shothik': 'সঠিক', 'sundor': 'সুন্দর',
+        'shohoj': 'সহজ', 'kothin': 'কঠিন', 'protidin': 'প্রতিদিন', 'chesta': 'চেষ্টা',
+        'safolyo': 'সাফল্য', 'jibon': 'জীবন', 'alo': 'আলো', 'andhar': 'আঁধার',
+        'chad': 'চাঁদ', 'chand': 'চাঁদ', 'surjo': 'সূর্য', 'shurjo': 'সূর্য',
+        'tara': 'তারা', 'megh': 'মেঘ', 'brishti': 'বৃষ্টি', 'bristi': 'বৃষ্টি',
+        'matribhasha': 'মাতৃভাষা', 'ekushey': 'একুশে', 'february': 'ফেব্রুয়ারি',
+        'shadhinota': 'স্বাধীনতা', 'bijoy': 'বিজয়', 'prothom': 'প্রথম', 'ditiyo': 'দ্বিতীয়',
+        'tritiyo': 'তৃতীয়', 'choturtho': 'চতুর্থ', 'ponchom': 'পঞ্চম', 'kaj': 'কাজ',
+        'somoy': 'সময়', 'shomoy': 'সময়', 'gyan': 'জ্ঞান', 'biggan': 'বিজ্ঞান',
+        'proyukti': 'প্রযুক্তি', 'projukti': 'প্রযুক্তি', 'internet': 'ইন্টারনেট'
+      };
+
+      const vowelKeys = ['rri', 'OI', 'OU', 'a', 'i', 'I', 'u', 'U', 'e', 'O', 'o'];
+
+      function convertWord(raw) {
+        if (!raw) return '';
+        const clean = raw.replace(/[.,?!]/g, '');
+        const punct = raw.slice(clean.length).replace(/\./g, '।');
+        const lower = clean.toLowerCase();
+
+        if (specialWords[clean]) return specialWords[clean] + punct;
+        if (specialWords[lower]) return specialWords[lower] + punct;
+
+        let out = '';
+        let i = 0;
+        let prevWasConsonant = false;
+
+        while (i < clean.length) {
+          // Numbers
+          if (/[0-9]/.test(clean[i])) {
+            const bnDigits = '০১২৩৪৫৬৭৮৯';
+            out += bnDigits[parseInt(clean[i], 10)];
+            prevWasConsonant = false;
+            i++;
+            continue;
+          }
+
+          // Match Consonant
+          let matchedCons = null;
+          for (const [en, bn] of consonants) {
+            if (clean.startsWith(en, i)) {
+              matchedCons = [en, bn];
+              break;
+            }
+          }
+
+          if (matchedCons) {
+            if (prevWasConsonant) {
+              // Check if conjunct is common (r, l, y, w, m, n)
+              const c = matchedCons[0];
+              if (c === 'r') out += '্র';
+              else if (c === 'y' || c === 'Y') out += '্য';
+              else if (c === 'l') out += '্ল';
+              else out += matchedCons[1];
+            } else {
+              out += matchedCons[1];
+            }
+            prevWasConsonant = true;
+            i += matchedCons[0].length;
+            continue;
+          }
+
+          // Match Vowel
+          let matchedVowel = null;
+          for (const vk of vowelKeys) {
+            if (clean.startsWith(vk, i)) {
+              matchedVowel = vk;
+              break;
+            }
+          }
+
+          if (matchedVowel) {
+            if (prevWasConsonant) {
+              out += kars[matchedVowel];
+            } else {
+              out += vowels[matchedVowel];
+            }
+            prevWasConsonant = false;
+            i += matchedVowel.length;
+            continue;
+          }
+
+          out += clean[i];
+          prevWasConsonant = false;
+          i++;
+        }
+        return out + punct;
+      }
+
+      return { convertWord };
+    })();
+
+    /* =========================================================================
+       2. CURRICULUM DATA (Avro Bangla, Advanced English, Quiz Game)
+       ========================================================================= */
+    const CURRICULUM = {
+      avro: [
+        {
+          id: 'avro-1',
+          title: 'Lesson 1: Basic Words',
+          hint: 'Type phonetic word + Space: ami (আমি), tumi (তুমি), bangla (বাংলা), desh (দেশ)',
+          text: 'আমি বাংলা দেশ বই কলম পানি আকাশ বাতাস নদী ফুল পাখি মানুষ'
+        },
+        {
+          id: 'avro-2',
+          title: 'Lesson 2: Daily Sentences',
+          hint: 'Type each word and press Space: amar (আমার), sonar (সোনার), bhalobashi (ভালোবাসি)',
+          text: 'আমার সোনার বাংলা আমি তোমায় ভালোবাসি। প্রতিদিন নতুন কিছু শেখা ভালো।'
+        },
+        {
+          id: 'avro-3',
+          title: 'Lesson 3: Tech & Typing',
+          hint: 'Try: computer (কম্পিউটার), keyboard (কীবোর্ড), druto (দ্রুত), sothik (সঠিক)',
+          text: 'কম্পিউটার কীবোর্ড দিয়ে দ্রুত ও সঠিক বাংলা টাইপিং অনুশীলন করা খুব সহজ।'
+        },
+        {
+          id: 'avro-4',
+          title: 'Lesson 4: Nature & Wisdom',
+          hint: 'Try: surjo (সূর্য), alo (আলো), gyan (জ্ঞান), biggan (বিজ্ঞান), somoy (সময়)',
+          text: 'সূর্য আমাদের আলো দেয়। জ্ঞান ও বিজ্ঞান মানুষের জীবন সুন্দর করে তোলে।'
+        },
+        {
+          id: 'avro-5',
+          title: 'Lesson 5: Mastery Paragraph',
+          hint: 'Type smoothly without looking at the keyboard. Press Tab anytime to restart.',
+          text: 'মাতৃভাষা বাংলা আমাদের গর্ব। নিয়মিত চেষ্টা করলে যেকোনো কাজে সাফল্য আসে।'
+        }
+      ],
+      english: [
+        {
+          id: 'en-1',
+          title: 'Lesson 1: Home Row Precision',
+          hint: 'Keep fingers anchored on ASDF and JKL; — build muscle memory first.',
+          text: 'all fall flasks salad; dads ask lads; a sad lass falls; add salt and salsa;'
+        },
+        {
+          id: 'en-2',
+          title: 'Lesson 2: Advanced Vocabulary',
+          hint: 'Focus on rhythm and smooth transitions across complex consonant clusters.',
+          text: 'ubiquitous phenomenon quintessential paradigm juxtaposition meticulous resilience'
+        },
+        {
+          id: 'en-3',
+          title: 'Lesson 3: Rhetoric & Flow',
+          hint: 'Maintain steady cadence through punctuation and capitalization.',
+          text: 'Eloquent communication requires clarity, brevity, and deliberate precision under pressure.'
+        },
+        {
+          id: 'en-4',
+          title: 'Lesson 4: Developer & Symbols',
+          hint: 'Master brackets, operators, and numbers without looking down.',
+          text: 'const parseData = (items) => items.filter((x) => x.score >= 95 && x.active === true);'
+        },
+        {
+          id: 'en-5',
+          title: 'Lesson 5: Speed Endurance',
+          hint: 'Aim for 98%+ accuracy before pushing your top speed.',
+          text: 'True mastery in touch typing emerges when conscious thought disappears and your fingers glide effortlessly across every row of the keyboard.'
+        }
+      ]
+    };
+
+    const QUIZ_BANK = [
+      {
+        q: 'In Avro Phonetic, what English letters produce the Bangla word "আমি"?',
+        options: ['ami', 'amee', 'aami', 'omi'],
+        answer: 0
+      },
+      {
+        q: 'Which two keys have physical tactile bumps to anchor your index fingers?',
+        options: ['D and K', 'F and J', 'G and H', 'S and L'],
+        answer: 1
+      },
+      {
+        q: 'How do you type "বাংলাদেশ" in Avro Phonetic?',
+        options: ['banglades', 'bangladesh', 'bongladesh', 'bangla-desh'],
+        answer: 1
+      },
+      {
+        q: 'Which finger should press the "Q", "A", and "Z" keys in standard touch typing?',
+        options: ['Left Ring Finger', 'Left Middle Finger', 'Left Pinky Finger', 'Left Index Finger'],
+        answer: 2
+      },
+      {
+        q: 'In Avro Phonetic, typing "dhonnobad" outputs which Bangla word?',
+        options: ['ধন্যবাদ', 'ভালোবাসা', 'স্বাগতম', 'অনুশীলন'],
+        answer: 0
+      },
+      {
+        q: 'What does "ubiquitous" mean in advanced English?',
+        options: ['Extremely rare', 'Present everywhere', 'Strictly forbidden', 'Easily broken'],
+        answer: 1
+      },
+      {
+        q: 'In Avro Phonetic, which key combination writes the Bangla Dari (।)?',
+        options: ['Comma (,)', 'Period (.)', 'Slash (/)', 'Semicolon (;)'],
+        answer: 1
+      },
+      {
+        q: 'Which finger controls the Spacebar in proper ergonomic touch typing?',
+        options: ['Index finger', 'Middle finger', 'Ring finger', 'Thumb'],
+        answer: 3
+      },
+      {
+        q: 'How do you type "কম্পিউটার" using Avro Phonetic?',
+        options: ['kompiutar', 'computer', 'komputer', 'compiuter'],
+        answer: 1
+      },
+      {
+        q: 'What is the #1 rule for building high WPM in TypingClub-style training?',
+        options: ['Look at your hands', 'Prioritize accuracy over speed', 'Press keys as hard as possible', 'Never use the pinky finger'],
+        answer: 1
+      }
+    ];
+
+    /* =========================================================================
+       3. KEYBOARD LAYOUT & FINGER MAPPING
+       ========================================================================= */
+    const KEYBOARD_ROWS = [
+      [
+        { k: '`', bn: 'ঁ', f: 'pinky' }, { k: '1', bn: '১', f: 'pinky' }, { k: '2', bn: '২', f: 'ring' },
+        { k: '3', bn: '৩', f: 'middle' }, { k: '4', bn: '৪', f: 'index-l' }, { k: '5', bn: '৫', f: 'index-l' },
+        { k: '6', bn: '৬', f: 'index-r' }, { k: '7', bn: '৭', f: 'index-r' }, { k: '8', bn: '৮', f: 'middle' },
+        { k: '9', bn: '৯', f: 'ring' }, { k: '0', bn: '০', f: 'pinky' }, { k: '-', bn: '-', f: 'pinky' },
+        { k: '=', bn: '=', f: 'pinky' }, { k: 'Backspace', bn: '⌫', f: 'pinky', w: 'wide-2' }
+      ],
+      [
+        { k: 'Tab', bn: '⇥', f: 'pinky', w: 'wide-1' }, { k: 'q', bn: 'ক', f: 'pinky' }, { k: 'w', bn: 'ও', f: 'ring' },
+        { k: 'e', bn: 'এ', f: 'middle' }, { k: 'r', bn: 'র', f: 'index-l' }, { k: 't', bn: 'ত', f: 'index-l' },
+        { k: 'y', bn: 'য়', f: 'index-r' }, { k: 'u', bn: 'উ', f: 'index-r' }, { k: 'i', bn: 'ই', f: 'middle' },
+        { k: 'o', bn: 'অ', f: 'ring' }, { k: 'p', bn: 'প', f: 'pinky' }, { k: '[', bn: '[', f: 'pinky' },
+        { k: ']', bn: ']', f: 'pinky' }, { k: '\\', bn: '\\', f: 'pinky', w: 'wide-1' }
+      ],
+      [
+        { k: 'Caps', bn: '⇪', f: 'pinky', w: 'wide-2' }, { k: 'a', bn: 'আ', f: 'pinky' }, { k: 's', bn: 'স', f: 'ring' },
+        { k: 'd', bn: 'দ', f: 'middle' }, { k: 'f', bn: 'ফ', f: 'index-l' }, { k: 'g', bn: 'গ', f: 'index-l' },
+        { k: 'h', bn: 'হ', f: 'index-r' }, { k: 'j', bn: 'জ', f: 'index-r' }, { k: 'k', bn: 'ক', f: 'middle' },
+        { k: 'l', bn: 'ল', f: 'ring' }, { k: ';', bn: ';', f: 'pinky' }, { k: "'", bn: "'", f: 'pinky' },
+        { k: 'Enter', bn: '⏎', f: 'pinky', w: 'wide-2' }
+      ],
+      [
+        { k: 'Shift', bn: '⇧', f: 'pinky', w: 'wide-3' }, { k: 'z', bn: 'য', f: 'pinky' }, { k: 'x', bn: 'ক্স', f: 'ring' },
+        { k: 'c', bn: 'চ', f: 'middle' }, { k: 'v', bn: 'ভ', f: 'index-l' }, { k: 'b', bn: 'ব', f: 'index-l' },
+        { k: 'n', bn: 'ন', f: 'index-r' }, { k: 'm', bn: 'ম', f: 'index-r' }, { k: ',', bn: ',', f: 'middle' },
+        { k: '.', bn: '।', f: 'ring' }, { k: '/', bn: '/', f: 'pinky' }, { k: 'ShiftR', bn: '⇧', f: 'pinky', w: 'wide-3' }
+      ],
+      [
+        { k: ' ', bn: 'Space (Commit Word)', f: 'thumb', w: 'space' }
+      ]
+    ];
+
+    const FINGER_NAMES = {
+      'pinky': 'Pinky Finger',
+      'ring': 'Ring Finger',
+      'middle': 'Middle Finger',
+      'index-l': 'Left Index Finger',
+      'index-r': 'Right Index Finger',
+      'thumb': 'Thumb'
+    };
+
+    /* =========================================================================
+       4. APPLICATION STATE & CONTROLLER
+       ========================================================================= */
+    const state = {
+      mode: 'avro', // 'avro' | 'english' | 'quiz'
+      lessonIdx: 0,
+      typedText: '',
+      avroBuffer: '',
+      startTime: null,
+      errors: 0,
+      totalKeystrokes: 0,
+      completed: false,
+      progress: JSON.parse(localStorage.getItem('protype_progress') || '{}'),
+      quiz: { index: 0, score: 0, answered: false }
+    };
+
+    const els = {
+      lessonPills: document.getElementById('lessonPills'),
+      targetDisplay: document.getElementById('targetDisplay'),
+      progressFill: document.getElementById('progressFill'),
+      avroBar: document.getElementById('avroBar'),
+      avroRaw: document.getElementById('avroRaw'),
+      avroPreview: document.getElementById('avroPreview'),
+      avroHint: document.getElementById('avroHint'),
+      quizBox: document.getElementById('quizBox'),
+      quizMeta: document.getElementById('quizMeta'),
+      quizQuestion: document.getElementById('quizQuestion'),
+      quizOptions: document.getElementById('quizOptions'),
+      keyboardRows: document.getElementById('keyboardRows'),
+      fingerGuide: document.getElementById('fingerGuide'),
+      wpmVal: document.getElementById('wpmVal'),
+      accVal: document.getElementById('accVal'),
+      errVal: document.getElementById('errVal'),
+      bestVal: document.getElementById('bestVal'),
+      stat1Label: document.getElementById('stat1Label'),
+      stat2Label: document.getElementById('stat2Label'),
+      stat3Label: document.getElementById('stat3Label'),
+      stat4Label: document.getElementById('stat4Label'),
+      resultModal: document.getElementById('resultModal'),
+      modalStars: document.getElementById('modalStars'),
+      modalTitle: document.getElementById('modalTitle'),
+      modalSubtitle: document.getElementById('modalSubtitle'),
+      mWpm: document.getElementById('mWpm'),
+      mAcc: document.getElementById('mAcc'),
+      mErr: document.getElementById('mErr'),
+      hiddenInput: document.getElementById('hiddenInput')
+    };
+
+    function buildKeyboard() {
+      els.keyboardRows.innerHTML = '';
+      KEYBOARD_ROWS.forEach((row) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'kb-row';
+        row.forEach((item) => {
+          const keyDiv = document.createElement('div');
+          keyDiv.className = `key ${item.w || ''}`;
+          keyDiv.dataset.key = item.k.toLowerCase();
+          keyDiv.dataset.finger = item.f;
+          keyDiv.innerHTML = `<span>${item.k === ' ' ? 'SPACE' : item.k.toUpperCase()}</span><span class="bn-sub">${item.bn}</span>`;
+          rowDiv.appendChild(keyDiv);
+        });
+        els.keyboardRows.appendChild(rowDiv);
+      });
+    }
+
+    function renderLessonPills() {
+      els.lessonPills.innerHTML = '';
+      if (state.mode === 'quiz') {
+        const pill = document.createElement('div');
+        pill.className = 'lesson-pill active';
+        pill.textContent = 'Interactive Keyboard Quiz (Press A, B, C, D)';
+        els.lessonPills.appendChild(pill);
+        return;
+      }
+
+      const list = CURRICULUM[state.mode];
+      list.forEach((lesson, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `lesson-pill ${idx === state.lessonIdx ? 'active' : ''}`;
+        const saved = state.progress[lesson.id];
+        const stars = saved ? `<span class="stars">${'★'.repeat(saved.stars)}</span>` : '';
+        btn.innerHTML = `${lesson.title}${stars}`;
+        btn.onclick = () => {
+          state.lessonIdx = idx;
+          resetLesson();
+        };
+        els.lessonPills.appendChild(btn);
+      });
+    }
+
+    function getCurrentLesson() {
+      return CURRICULUM[state.mode][state.lessonIdx];
+    }
+
+    function resetLesson() {
+      state.typedText = '';
+      state.avroBuffer = '';
+      state.startTime = null;
+      state.errors = 0;
+      state.totalKeystrokes = 0;
+      state.completed = false;
+      els.resultModal.classList.remove('show');
+
+      if (state.mode === 'quiz') {
+        els.targetDisplay.style.display = 'none';
+        els.avroBar.style.display = 'none';
+        els.quizBox.classList.add('active');
+        els.stat1Label.textContent = 'Score';
+        els.stat2Label.textContent = 'Progress';
+        els.stat3Label.textContent = 'Wrong';
+        els.stat4Label.textContent = 'High Score';
+        state.quiz = { index: 0, score: 0, answered: false };
+        renderQuiz();
+      } else {
+        els.targetDisplay.style.display = 'block';
+        els.quizBox.classList.remove('active');
+        els.avroBar.style.display = state.mode === 'avro' ? 'flex' : 'none';
+        els.targetDisplay.className = `target-display ${state.mode === 'avro' ? 'bangla-font' : ''}`;
+        els.stat1Label.textContent = 'Speed (WPM)';
+        els.stat2Label.textContent = 'Accuracy';
+        els.stat3Label.textContent = 'Errors';
+        els.stat4Label.textContent = 'Best WPM';
+        const lesson = getCurrentLesson();
+        els.avroHint.innerHTML = lesson.hint;
+        const saved = state.progress[lesson.id];
+        els.bestVal.textContent = saved ? `${saved.wpm} WPM` : '—';
+        renderTargetText();
+      }
+
+      renderLessonPills();
+      updateStats();
+      els.hiddenInput.focus();
+    }
+
+    function renderTargetText() {
+      const target = getCurrentLesson().text;
+      const previewText = state.mode === 'avro'
+        ? state.typedText + AvroEngine.convertWord(state.avroBuffer)
+        : state.typedText;
+
+      let html = '';
+      for (let i = 0; i < target.length; i++) {
+        let cls = 'char';
+        if (i < previewText.length) {
+          cls += previewText[i] === target[i] ? ' correct' : ' incorrect';
+        } else if (i === previewText.length) {
+          cls += ' current';
+        }
+        const ch = target[i] === ' ' ? '&nbsp;' : target[i];
+        html += `<span class="${cls}">${ch}</span>`;
+      }
+      els.targetDisplay.innerHTML = html;
+
+      // Update Avro live preview box
+      if (state.mode === 'avro') {
+        els.avroRaw.textContent = state.avroBuffer || '...';
+        els.avroPreview.textContent = state.avroBuffer ? AvroEngine.convertWord(state.avroBuffer) : '—';
+      }
+
+      // Progress bar
+      const pct = Math.min(100, Math.round((previewText.length / target.length) * 100));
+      els.progressFill.style.width = `${pct}%`;
+
+      highlightNextKey(target[previewText.length] || '');
+    }
+
+    function highlightNextKey(nextChar) {
+      document.querySelectorAll('.key.next-key').forEach((el) => el.classList.remove('next-key'));
+      if (!nextChar) return;
+
+      let lookup = nextChar.toLowerCase();
+      if (state.mode === 'avro') {
+        // Suggest phonetic starting key for Bangla character
+        const bnToEn = {
+          'অ': 'o', 'আ': 'a', 'ই': 'i', 'ঈ': 'i', 'উ': 'u', 'ঊ': 'u', 'এ': 'e', 'ও': 'o',
+          'ক': 'k', 'খ': 'k', 'গ': 'g', 'ঘ': 'g', 'চ': 'c', 'ছ': 'c', 'জ': 'j', 'ঝ': 'j',
+          'ট': 't', 'ঠ': 't', 'ড': 'd', 'ঢ': 'd', 'ণ': 'n', 'ত': 't', 'থ': 't', 'দ': 'd',
+          'ধ': 'd', 'ন': 'n', 'প': 'p', 'ফ': 'p', 'ব': 'b', 'ভ': 'b', 'ম': 'm', 'য': 'z',
+          'র': 'r', 'ল': 'l', 'শ': 's', 'ষ': 's', 'স': 's', 'হ': 'h', 'য়': 'y', '।': '.'
+        };
+        if (state.avroBuffer.length > 0) {
+          lookup = ' ';
+        } else {
+          lookup = bnToEn[nextChar] || nextChar;
+        }
+      }
+
+      const keyEl = document.querySelector(`.key[data-key="${CSS.escape(lookup)}"]`);
+      if (keyEl) {
+        keyEl.classList.add('next-key');
+        const finger = FINGER_NAMES[keyEl.dataset.finger] || 'Finger';
+        els.fingerGuide.innerHTML = `Next Key: <span>${lookup === ' ' ? 'SPACE' : lookup.toUpperCase()}</span> — Use your <span>${finger}</span>`;
+      }
+    }
+
+    function updateStats() {
+      if (state.mode === 'quiz') {
+        els.wpmVal.textContent = `${state.quiz.score * 10}`;
+        els.accVal.textContent = `${state.quiz.index}/${QUIZ_BANK.length}`;
+        els.errVal.textContent = `${state.quiz.index - state.quiz.score}`;
+        els.bestVal.textContent = `${state.progress.quizBest || 0}`;
+        return;
+      }
+
+      const elapsedMin = state.startTime ? (Date.now() - state.startTime) / 60000 : 0;
+      const effectiveLen = state.typedText.length + (state.mode === 'avro' ? AvroEngine.convertWord(state.avroBuffer).length : 0);
+      const wpm = elapsedMin > 0.01 ? Math.round((effectiveLen / 5) / elapsedMin) : 0;
+      const acc = state.totalKeystrokes > 0
+        ? Math.max(0, Math.round(((state.totalKeystrokes - state.errors) / state.totalKeystrokes) * 100))
+        : 100;
+
+      els.wpmVal.textContent = wpm;
+      els.accVal.textContent = `${acc}%`;
+      els.errVal.textContent = state.errors;
+    }
+
+    function finishLesson() {
+      state.completed = true;
+      updateStats();
+      const wpm = parseInt(els.wpmVal.textContent, 10) || 0;
+      const acc = parseInt(els.accVal.textContent, 10) || 100;
+      const stars = acc >= 97 && wpm >= 25 ? 3 : acc >= 90 ? 2 : 1;
+
+      const lesson = getCurrentLesson();
+      const prev = state.progress[lesson.id];
+      if (!prev || wpm > prev.wpm) {
+        state.progress[lesson.id] = { wpm, acc, stars };
+        localStorage.setItem('protype_progress', JSON.stringify(state.progress));
+      }
+
+      els.modalStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      els.modalTitle.textContent = `${lesson.title} Complete!`;
+      els.modalSubtitle.textContent = stars === 3 ? 'Mastery achieved! Press Enter for next lesson.' : 'Solid run! Press Enter to advance or Tab to retry.';
+      els.mWpm.textContent = wpm;
+      els.mAcc.textContent = `${acc}%`;
+      els.mErr.textContent = state.errors;
+      els.resultModal.classList.add('show');
+      renderLessonPills();
+    }
+
+    /* =========================================================================
+       5. QUIZ GAME ENGINE (100% Keyboard Driven)
+       ========================================================================= */
+    function renderQuiz() {
+      const qObj = QUIZ_BANK[state.quiz.index];
+      els.quizMeta.textContent = `Question ${state.quiz.index + 1} of ${QUIZ_BANK.length} • Press A, B, C, or D on your keyboard`;
+      els.quizQuestion.textContent = qObj.q;
+      els.progressFill.style.width = `${(state.quiz.index / QUIZ_BANK.length) * 100}%`;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      els.quizOptions.innerHTML = '';
+      qObj.options.forEach((opt, idx) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-opt';
+        div.dataset.idx = idx;
+        div.innerHTML = `<span class="opt-key">${letters[idx]}</span><span>${opt}</span>`;
+        els.quizOptions.appendChild(div);
+      });
+      highlightNextKey('a');
+    }
+
+    function handleQuizKey(key) {
+      if (state.quiz.answered) return;
+      const map = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+      const choice = map[key.toLowerCase()];
+      if (choice === undefined) return;
+
+      state.quiz.answered = true;
+      const qObj = QUIZ_BANK[state.quiz.index];
+      const nodes = els.quizOptions.querySelectorAll('.quiz-opt');
+
+      if (choice === qObj.answer) {
+        state.quiz.score++;
+        nodes[choice].classList.add('correct-opt');
+      } else {
+        nodes[choice].classList.add('wrong-opt');
+        nodes[qObj.answer].classList.add('correct-opt');
+      }
+
+      updateStats();
+
+      setTimeout(() => {
+        state.quiz.index++;
+        state.quiz.answered = false;
+        if (state.quiz.index >= QUIZ_BANK.length) {
+          const finalScore = state.quiz.score * 10;
+          if (finalScore > (state.progress.quizBest || 0)) {
+            state.progress.quizBest = finalScore;
+            localStorage.setItem('protype_progress', JSON.stringify(state.progress));
+          }
+          els.modalStars.textContent = state.quiz.score >= 8 ? '★★★' : state.quiz.score >= 5 ? '★★☆' : '★☆☆';
+          els.modalTitle.textContent = 'Quiz Complete!';
+          els.modalSubtitle.textContent = `You answered ${state.quiz.score} out of ${QUIZ_BANK.length} correctly.`;
+          els.mWpm.textContent = finalScore;
+          els.mAcc.textContent = `${Math.round((state.quiz.score / QUIZ_BANK.length) * 100)}%`;
+          els.mErr.textContent = QUIZ_BANK.length - state.quiz.score;
+          els.resultModal.classList.add('show');
+        } else {
+          renderQuiz();
+        }
+      }, 650);
+    }
+
+    /* =========================================================================
+       6. GLOBAL KEYBOARD LISTENER (Zero-Mouse Workflow)
+       ========================================================================= */
+    document.addEventListener('keydown', (e) => {
+      // Visual key press feedback
+      const kEl = document.querySelector(`.key[data-key="${CSS.escape(e.key.toLowerCase())}"]`);
+      if (kEl) {
+        kEl.classList.add('pressed');
+        setTimeout(() => kEl.classList.remove('pressed'), 120);
+      }
+
+      // Mode switching shortcuts: Alt+1, Alt+2, Alt+3
+      if (e.altKey && ['1', '2', '3'].includes(e.key)) {
+        e.preventDefault();
+        const modes = ['avro', 'english', 'quiz'];
+        switchMode(modes[parseInt(e.key, 10) - 1]);
+        return;
+      }
+
+      // Tab restarts current lesson/quiz immediately
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        resetLesson();
+        return;
+      }
+
+      // Modal open: Enter advances to next lesson
+      if (els.resultModal.classList.contains('show')) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          nextLesson();
+        }
+        return;
+      }
+
+      if (state.mode === 'quiz') {
+        handleQuizKey(e.key);
+        return;
+      }
+
+      // Typing Engine
+      const target = getCurrentLesson().text;
+
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        if (state.mode === 'avro' && state.avroBuffer.length > 0) {
+          state.avroBuffer = state.avroBuffer.slice(0, -1);
+        } else if (state.typedText.length > 0) {
+          state.typedText = state.typedText.slice(0, -1);
+        }
+        renderTargetText();
+        return;
+      }
+
+      if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+
+      if (!state.startTime) state.startTime = Date.now();
+      state.totalKeystrokes++;
+
+      if (state.mode === 'avro') {
+        if (e.key === ' ') {
+          const converted = AvroEngine.convertWord(state.avroBuffer);
+          const candidate = state.typedText + converted + ' ';
+          if (!target.startsWith(candidate) && state.typedText.length < target.length) {
+            state.errors++;
+          }
+          state.typedText = candidate;
+          state.avroBuffer = '';
+        } else {
+          state.avroBuffer += e.key;
+          const liveFull = state.typedText + AvroEngine.convertWord(state.avroBuffer);
+          if (liveFull.length >= target.length && liveFull === target) {
+            state.typedText = liveFull;
+            state.avroBuffer = '';
+            renderTargetText();
+            finishLesson();
+            return;
+          }
+        }
+      } else {
+        // Direct English mode
+        const expectedChar = target[state.typedText.length];
+        if (e.key !== expectedChar) state.errors++;
+        state.typedText += e.key;
+      }
+
+      renderTargetText();
+      updateStats();
+
+      if (state.typedText.length >= target.length) {
+        finishLesson();
+      }
+    });
+
+    function switchMode(newMode) {
+      state.mode = newMode;
+      state.lessonIdx = 0;
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === newMode);
+      });
+      resetLesson();
+    }
+
+    function nextLesson() {
+      if (state.mode === 'quiz') {
+        resetLesson();
+        return;
+      }
+      const max = CURRICULUM[state.mode].length;
+      state.lessonIdx = (state.lessonIdx + 1) % max;
+      resetLesson();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+    });
+    document.getElementById('btnRetry').addEventListener('click', resetLesson);
+    document.getElementById('btnNext').addEventListener('click', nextLesson);
+
+    // Initialize App
+    buildKeyboard();
+    resetLesson();
+    setInterval(() => {
+      if (state.startTime && !state.completed && state.mode !== 'quiz') updateStats();
+    }, 500);
+  </script>
+</body>
+</html>
